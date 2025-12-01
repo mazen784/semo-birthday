@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mamy Birthday</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hearts-container"></div>
+  <!-- Background music -->
+  <audio id="bg-music" src="Albumaty.Com_Hamada_Helal_Eid_Milad (1).mp3" autoplay loop></audio>
+  <script>
+    (function () {
+      const audio = document.getElementById("bg-music");
+      if (!audio) return;
+
+      const savedTimeStr = localStorage.getItem("bgMusicTime");
+      const savedTime = savedTimeStr ? parseFloat(savedTimeStr) : 0;
+      const SPEEDUP_END_TIME = 5; // seconds
+      const FAST_RATE = 2.0;
+
+      const applySpeedLogic = () => {
+        if (audio.currentTime < SPEEDUP_END_TIME) {
+          audio.playbackRate = FAST_RATE;
+        } else {
+          audio.playbackRate = 1.0;
+          audio.removeEventListener("timeupdate", applySpeedLogic);
+        }
+      };
+
+      const startAudio = () => {
+        if (!isNaN(savedTime) && savedTime > 0) {
+          audio.currentTime = savedTime;
+        }
+
+        // Set initial playback rate based on starting time
+        if (audio.currentTime < SPEEDUP_END_TIME) {
+          audio.playbackRate = FAST_RATE;
+          audio.addEventListener("timeupdate", applySpeedLogic);
+        } else {
+          audio.playbackRate = 1.0;
+        }
+
+        const ensurePlay = () => {
+          const p = audio.play();
+          if (p && p.catch) p.catch(() => {});
+        };
+        ensurePlay();
+      };
+
+      if (audio.readyState >= 1) {
+        startAudio();
+      } else {
+        audio.addEventListener("loadedmetadata", startAudio, { once: true });
+      }
+
+      const saveTime = () => {
+        try {
+          localStorage.setItem("bgMusicTime", String(audio.currentTime || 0));
+        } catch (e) {}
+      };
+
+      window.addEventListener("pagehide", saveTime);
+      window.addEventListener("beforeunload", saveTime);
+    })();
+  </script>
+
+  <button class="back-button" onclick="history.back()">⬅ رجوع</button>
+
+  <div class="gift-modal">
+    <div class="gift-modal-inner">
+      <h1 class="gift-title">يا نور عيني</h1>
+      <p class="gift-text">
+        في يوم 2 ديسمبر 🎉 اتولدت أغلى واحدة في حياتي
+        <br><br>
+        اليوم اللي الدنيا نورِت فيه بوجودك يا ماما ✨، واللي كل ما بييجي بحس إن ربنا بيفكرني قد إيه أنا محظوظ إنك معايا 💖.
+        <br><br>
+        كل سنة وإنتِ ضحكتك أحلى من كل سنين عمري 😊✨،
+        <br>
+        وكل سنة وإنتِ معايا وجنبي 🤍،
+        <br>
+        قلبي اللي مبيعرفش يحب حد غيرك ❤️.
+        <br><br>
+        يا رب يكون عامك الجديدة فرحة على قد جمالك وطيبتك وحنيتك يا قلبي يا اعز ماليا في حياتي 🌸،
+        <br>
+        وراحة على قد طيبة قلبك 🤍،
+        <br>
+        وتحققي فيها كل اللي نفسك فيه 🥰.
+        <br><br>
+        عيد ميلاد سعيد يا روحي 🎂💞…
+        <br>
+        بحبك فوق كل كلام ممكن يتقال ❤️✨.
+      </p>
+      <button class="gift-next-button" id="birthdayNextButton">
+        💕Mamy Please Click Next🎉
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const heartsContainer = document.querySelector(".hearts-container");
+
+    function createFallingEmoji() {
+      if (!heartsContainer) return;
+
+      const emoji = document.createElement("span");
+      emoji.classList.add("falling-emoji");
+      emoji.textContent = "🎉";
+
+      const size = 16 + Math.random() * 12;
+      emoji.style.fontSize = `${size}px`;
+
+      const left = Math.random() * 100;
+      emoji.style.left = `${left}vw`;
+
+      const duration = 4 + Math.random() * 4;
+      emoji.style.animationDuration = `${duration}s`;
+
+      const delay = Math.random() * 2;
+      emoji.style.animationDelay = `${delay}s`;
+
+      heartsContainer.appendChild(emoji);
+
+      setTimeout(() => {
+        emoji.remove();
+      }, (duration + delay) * 1000);
+    }
+
+    setInterval(createFallingEmoji, 400);
+    for (let i = 0; i < 10; i++) {
+      createFallingEmoji();
+    }
+
+    // Navigate to memories page on button click
+    const birthdayNextButton = document.getElementById("birthdayNextButton");
+    if (birthdayNextButton) {
+      birthdayNextButton.addEventListener("click", () => {
+        window.location.href = "memories.html";
+      });
+    }
+  </script>
+</body>
+</html>
+

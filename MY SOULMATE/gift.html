@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love Gift</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hearts-container"></div>
+  <!-- Background music -->
+  <audio id="bg-music" src="Albumaty.Com_Hamada_Helal_Eid_Milad (1).mp3" autoplay loop></audio>
+  <script>
+    (function () {
+      const audio = document.getElementById("bg-music");
+      if (!audio) return;
+
+      const savedTimeStr = localStorage.getItem("bgMusicTime");
+      const savedTime = savedTimeStr ? parseFloat(savedTimeStr) : 0;
+      const SPEEDUP_END_TIME = 5; // seconds
+      const FAST_RATE = 2.0;
+
+      const applySpeedLogic = () => {
+        if (audio.currentTime < SPEEDUP_END_TIME) {
+          audio.playbackRate = FAST_RATE;
+        } else {
+          audio.playbackRate = 1.0;
+          audio.removeEventListener("timeupdate", applySpeedLogic);
+        }
+      };
+
+      const startAudio = () => {
+        if (!isNaN(savedTime) && savedTime > 0) {
+          audio.currentTime = savedTime;
+        }
+
+        // Set initial playback rate based on starting time
+        if (audio.currentTime < SPEEDUP_END_TIME) {
+          audio.playbackRate = FAST_RATE;
+          audio.addEventListener("timeupdate", applySpeedLogic);
+        } else {
+          audio.playbackRate = 1.0;
+        }
+
+        const ensurePlay = () => {
+          const p = audio.play();
+          if (p && p.catch) p.catch(() => {});
+        };
+        ensurePlay();
+      };
+
+      if (audio.readyState >= 1) {
+        startAudio();
+      } else {
+        audio.addEventListener("loadedmetadata", startAudio, { once: true });
+      }
+
+      const saveTime = () => {
+        try {
+          localStorage.setItem("bgMusicTime", String(audio.currentTime || 0));
+        } catch (e) {}
+      };
+
+      window.addEventListener("pagehide", saveTime);
+      window.addEventListener("beforeunload", saveTime);
+    })();
+  </script>
+
+  <button class="back-button" onclick="history.back()">⬅ رجوع</button>
+
+  <div class="gift-modal">
+    <div class="gift-modal-inner">
+      <h1 class="gift-title">يا نور عيني</h1>
+      <!-- Floating English love text -->
+      <div class="floating-love-text">I love You Semo😘</div>
+      <p class="gift-text">
+        عاوز اقولك انا بحبك بجد ومقدرش اعيش من غيرك يا بطتي  ومقدرش اشوفك زعلانه
+        <br><br>
+        انتي اغلي شخص عندي . وكل لحظه حلوه في حياتي ليها طعم لانك موجوده فيها.
+        <br><br>
+        انتي سبب فرحتي ودحكتي وكل لحظه سعاده بعيشها .
+        <br><br>
+        بحبك اكتر م اقدر اعبر بالكلام
+      </p>
+      <button class="gift-next-button" id="firstNextButton">
+        ✨Mamy please click next✨
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const heartsContainer = document.querySelector(".hearts-container");
+
+    function createFallingHeart() {
+      if (!heartsContainer) return;
+
+      const heart = document.createElement("span");
+      heart.classList.add("falling-heart");
+
+      const size = 10 + Math.random() * 10;
+      heart.style.width = `${size}px`;
+      heart.style.height = `${size}px`;
+
+      const left = Math.random() * 100;
+      heart.style.left = `${left}vw`;
+
+      const duration = 4 + Math.random() * 4;
+      heart.style.animationDuration = `${duration}s`;
+
+      const delay = Math.random() * 2;
+      heart.style.animationDelay = `${delay}s`;
+
+      heartsContainer.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, (duration + delay) * 1000);
+    }
+
+    setInterval(createFallingHeart, 400);
+    for (let i = 0; i < 10; i++) {
+      createFallingHeart();
+    }
+
+    // Navigate to birthday page on button click
+    const firstNextButton = document.getElementById("firstNextButton");
+    if (firstNextButton) {
+      firstNextButton.addEventListener("click", () => {
+        window.location.href = "birthday.html";
+      });
+    }
+  </script>
+</body>
+</html>
+
